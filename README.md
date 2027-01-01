@@ -23,12 +23,16 @@
 - **二層にする。** アナログ層が連続した電圧で解き、デジタル層が有効 8 桁と既約分数を正確に数える。
 - **デジタル層は、十進 8 桁の専用部を軸にする。** 16 bit の案も、できる範囲で取り込む（中間案）。
 - 旧 7400sCCP16 に固有の機能は、可能な限りこちらへ移す。
+- **7400 シリーズに限らず、アナログ IC やほかの系列の IC を使う前提で進める。**
+- LustrousSignal16・LustrousSignal24・LustrousSignal32（16・24・32 bit 版）の 3 つで検討する。どれを作るかは決めていない。
+
+番号を付けた一覧と未決の問いは[要件定義（初稿）](docs/requirements/REQUIREMENTS.md)、3 つの版の違いは[版の比べ](docs/requirements/WIDTH.md)。進み具合は [Issue 1](https://github.com/radiann-kswg/LustrousSignalProcessor/issues/1) で追う。
 
 部品の採用、回路の合格、発注、通電の承認は、どれも含まない。ニキシー管の高圧の通電は保留のまま。
 
 ## 受け持ちの分け方（案）
 
-中間案の中の分け方は設計側の案で、審査と所有者の確認はまだ。詳しくは[構想書の 4.3 節](docs/concept/LustrousSignal_concept.md#43-中間案十進の専用部に16-bit-の手順部を足す)。
+中間案の中の分け方は設計側の案で、審査と所有者の確認はまだ。16 bit と書いた手順部は、24 bit・32 bit の版とも比べる。詳しくは[構想書の 4.3 節](docs/concept/LustrousSignal_concept.md#43-中間案十進の専用部に16-bit-の手順部を足す)。
 
 | 担当 | 作る段階 | 動作 | 観察するもの |
 |---|---|---|---|
