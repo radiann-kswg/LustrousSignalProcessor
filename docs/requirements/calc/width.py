@@ -1,56 +1,46 @@
-"""LustrousSignal16・24・32 の比べ（机上）。実行: py -3.14 width.py
+"""LustrousSignal16・24・32 の補足の計算（机上）。実行: py -3.14 width.py
 
-数えるのは、語数、線の本数に比例する IC の個数、旧い見積もりと同じ置き方の位相、変換の目盛りと雑音。
-実測でも機械語の数でもない。置いた値は旧 16 の fraction-estimate/frac.py と同じ。
+前提は docs/REQUIREMENTS.md の LS-D02（W = 16・24・32）と、有効桁数の案 P = 8・12・16。
+1 区切り 10 µs、十進 1 桁ずつの加減算は構想書 4.1 節と同じ置き方。実測でも機械語の数でもない。
 """
 from math import ceil, log2, sqrt
+from statistics import mean
+import random
 
-W = (16, 24, 32)
-words = lambda bits, w: ceil(bits / w)
-BIN8 = (10**8 - 1).bit_length()                 # 27
-PROD = ((10**8 - 1) ** 2).bit_length()          # 8 桁×8 桁
-SUM = (2 * (10**8 - 1) ** 2).bit_length()       # 分数の足し算の途中（分子）
-EXP, SIGN, MARK, FORM = 5, 1, 2, 1              # 指数 27 通り、符号、印 3 通り、実数か分数か
-assert BIN8 == 27 and 2**EXP >= 27
+M = ((16, 8), (24, 12), (32, 16))
+US = 10
 
-rows = {
-    '8 桁の整数だけ（二進）': BIN8,
-    '8 桁の整数だけ（十進）': 32,
-    '実数値（二進）': BIN8 + EXP + SIGN + MARK + FORM,
-    '実数値（十進）': 32 + EXP + SIGN + MARK + FORM,
-    '分数（二進）': 2 * BIN8 + SIGN + MARK + FORM,
-    '分数（十進）': 64 + SIGN + MARK + FORM,
-    '積の途中（二進）': PROD,
-    '分数の足し算の途中（二進）': SUM,
-    '分数の足し算の途中（十進 17 桁）': 68,
-}
-for k, b in rows.items():
-    print(f'{k:18} {b:3} bit', [words(b, w) for w in W])
 
-print('\n線に比例する IC の個数（4 bit ずつ／8 bit ずつ）', [(w // 4, w // 8) for w in W])
+def gcd_cost(a, b):
+    """桁を送りながら引く手順で約分するときの加減算の回数。引きすぎの検出も 1 回と数える。"""
+    c = 0
+    while b:
+        for i in range(max(0, len(str(a)) - len(str(b))), -1, -1):
+            t = b * 10**i
+            q = a // t
+            a -= q * t
+            c += q + 1
+        a, b = b, a
+    return c
 
-# 位相: 1 回りは 1 語 40、2 語 75（frac.py の置いた値）。n 語は 5 + 35n とみなす。
-it = lambda n: 5 + 35 * n
-assert it(1) == 40 and it(2) == 75
-print('\n二進だけで計算した場合の位相（frac.py の置き方を語数で広げた）')
-for w in W:
-    n, n2 = words(BIN8, w), words(SUM, w)
-    gcd = 2 * 52 * it(n)                        # 最大公約数 2 回、1 回の上限 52 回り
-    div22 = 32 * it(n)                          # frac.py と同じ 32 回り
-    div42 = 54 * it(n2)                         # 54 回り、途中は n2 語
-    mulb = 27 * it(n2)                          # 1 bit ずつ足す掛け算（MUL 命令なし）
-    add = gcd + 3 * div22 + 2 * div42 + 3 * mulb
-    mul = gcd + 4 * div22 + 2 * mulb
-    print(w, '語', n, n2, '掛け算', mulb, '割り算', div42, '分数の足し算', add, '分数の掛け算', mul,
-          '-> ms @10us', [round(x / 100, 1) for x in (mulb, div42, add, mul)])
 
-print('\n変換: ±10 V（幅 20 V）の 1 目盛り')
-k, T, R, B = 1.380649e-23, 300.15, 10e3, 1e3
-noise = sqrt(4 * k * T * R * B)
-print('10 kΩ・1 kHz・27 °C の熱雑音 uV rms', round(noise * 1e6, 3))
+print('W   P  実数 分数（語、十進。符号・印・別の 4 bit と指数 6 bit を加える）')
+for w, p in M:
+    print(w, p, ceil((4 * p + 10) / w), ceil((8 * p + 4) / w), ' 途中', 4 * (2 * p + 1), 'bit', ceil(4 * (2 * p + 1) / w), '語')
+
+print('\n専用部の時間 ms（掛け算と割り算は上限、約分は 2 万組の平均と最長）')
+r = random.Random(20270101)
+for w, p in M:
+    mul, div = 9 * p * (p + 1), 10 * (p + 1) * (p + 2)
+    n = 2 * p + 1
+    L = [gcd_cost(r.randint(10**(n - 1), 10**n - 1), r.randint(10**(n - 2), 10**(n - 1) - 1)) for _ in range(20000)]
+    print(w, p, '掛け算', mul * US / 1000, '割り算', div * US / 1000, '約分', n, '桁 平均', round(mean(L) * (n + 1) * US / 1000, 1), '最長', round(max(L) * (n + 1) * US / 1000, 1))
+
+print('\n幅に比例する IC（4 bit ずつ／8 bit ずつ）', [(w // 4, w // 8) for w, _ in M])
+
+noise = sqrt(4 * 1.380649e-23 * 300.15 * 10e3 * 1e3)
+print('\n10 kΩ・1 kHz・27 °C の熱雑音', round(noise * 1e6, 3), 'uV rms')
 for b in (12, 13, 16, 24, 32):
     lsb = 20 / 2**b
-    print(b, 'bit', f'{lsb*1e6:.4g} uV', '雑音との比', f'{lsb/noise:.3g}')
-for d in (2, 3, 4):
-    print(d, '桁に要る目盛り', round(log2(2 * 10**d), 1), 'bit（±の分を含む）')
-print('10 kΩ の雑音の 6.6 倍（ほぼ全部が入る幅）で見た上限', round(log2(20 / (6.6 * noise)), 1), 'bit')
+    print(b, 'bit', f'{lsb * 1e6:.4g} uV', f'雑音 / 1 目盛り {noise / lsb:.3g}')
+print('SINAD 86 dB ->', round((86 - 1.76) / 6.02, 1), 'bit / 直線からのずれ 15 ppm, 3 ppm ->', [round(-log2(x) / log2(10), 1) for x in (15e-6, 3e-6)], '桁')
