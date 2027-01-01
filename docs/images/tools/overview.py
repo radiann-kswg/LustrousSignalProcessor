@@ -24,6 +24,6 @@ di=[('+',0,0)]+[('3',1,0)]*3+[('3',1,1)]+[('3',1,0)]*4+sym
 for y,cells,cap in ((A,an,'信じてよい桁だけを点け、残りは消す。'),(D,di,'8 桁まで点く。中では 1/3 のまま持つ。')):
     b+=txt(c3,y+2,W-P-c3,'1 ÷ 3 の答え',16,MUTE,26)+tubes(c3,y+h//2-33,cells,w=30)+txt(c3,y+h//2+46,W-P-c3,cap,18,INK,30)
 # 凡例
-b+=box(P,676,W-2*P,1,'',f'background: {LINE}')+lamp(P,702)+txt(P+20,692,210,'役割が決まったもの',16,MUTE,30)+lamp(P+230,702,False)+txt(P+250,692,400,'段階 5 で足す。命令語は 16・24・32 bit を比べる',16,MUTE,30)
+b+=box(P,676,W-2*P,1,'',f'background: {LINE}')+lamp(P,702)+txt(P+20,692,210,'役割が決まったもの',16,MUTE,30)+lamp(P+230,702,False)+txt(P+250,692,400,'段階 5。16・24・32 版は別々の筐体と母板',16,MUTE,30)
 b+=txt(W-P-500,692,500,'管は 12 本。中の桁数は 16・24・32 版で 8・12・16 桁（仮枠）。',16,MUTE,30,align='right')
 open(sys.argv[2],'w').write(page('LustrousSignal 全体のしくみ',W,H,b,sys.argv[1]))

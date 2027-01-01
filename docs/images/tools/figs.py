@@ -43,11 +43,11 @@ for k,(n,e,d,c,on) in enumerate(R):
     b+=txt(P+24,y+46 if n else y+27,210,e,20,LAMP,32,400,MONO)
     b+=txt(328,y+14,384,d,18,INK,32)+tubes(W-P-452,y+12,c,w=34)
     if not on: b+=lamp(W-P-452-44,y+38,True,14)
-b+=foot(H,txt(P,H-68,520,'管は左から、符号、数字 8 桁、接頭辞、単位、右端。',16,MUTE,30),'灯の段は、値の形ではなく、過程で決める。')
+b+=foot(H,txt(P,H-68,720,'管は左から、符号、数字 8 桁、接頭辞、単位、右端（°C・K・% の置き場所）。',16,MUTE,30),'灯の段は、値の形ではなく、過程で決める。')
 save('Display','表示の決まり',W,H,b)
 
 # 図 4 つなぎ目
-H=800; b=mast(W,'図 4',V,'つなぎ目を先に作り、手順部は後から足す','専用部の口は 4 種類だけ。段階 4 ではキーが、段階 5 では手順部が、同じ口を動かす。')
+H=800; b=mast(W,'図 4',V,'つなぎ目を先に決め、手順部は同じ口を使う','専用部の口は 4 種類だけ。段階 4 ではキーが、段階 5 では手順部が、同じ口を動かす。')
 kx,kw=P,300; sx,sw=836,W-P-836; ky,kh=228,140; ty,th=408,140; ah=92; ay=588
 mx=600; mw=132
 # 口の 4 線: 左の縦の母線 x=440
@@ -61,7 +61,7 @@ for n,y in zip(names,ys):
     b+=line(mx+mw+16,y+24,sx-1,y+24,f'{n}を専用部へ',head=True) if o else line(sx,y+24,mx+mw+17,y+24,f'専用部から{n}を返す',head=True)
 b+=line(kx+150,ty+th,kx+150,ay-1,'手順部からアナログ層へ、初期値・演算・保持の切替',color=MUTE,head=True,dash=True)
 b+=panel(kx,ky,kw,kh,'キー','利用者が押して動かす。','段階 4')
-b+=panel(kx,ty,kw,th,'手順部','計算の順番と分かれ道。<br>16・24・32 bit の 3 案。','段階 5',False)
+b+=panel(kx,ty,kw,th,'手順部','計算の順番と分かれ道。<br>16・24・32 版で別の母板。','段階 5',False)
 b+=box(mx-16,py,mw+32,ph,'',f'border: 1px solid {LINE}; border-radius: 6px; background: {PANEL}')
 for n,y in zip(names,ys): b+=box(mx,y+4,mw,40,n,f'background: {BG}; border: 1px solid #6b5435; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 18px; line-height: 24px')
 b+=txt(mx-16,py+14,mw+32,'専用部の口',16,MUTE,26,align='center')
@@ -69,12 +69,12 @@ b+=panel(sx,py,sw,ph,'十進の専用部','既約分数を持ち、計算する�
 for i,t in enumerate(['四則','約分','丸め','桁送り']): b+=box(sx+24+(i%2)*168,py+148+(i//2)*68,156,48,t,f'border: 1px solid {LINE}; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 18px; line-height: 24px')
 b+=txt(kx+166,ty+th+4,420,'初期値・演算・保持の切替',16,MUTE,32)
 b+=box(P,ay,W-2*P,ah,'',f'background: {PANEL}; border: 1px solid {LINE}; border-radius: 6px')+lamp(P+24,ay+41)+txt(P+46,ay+28,200,'アナログ層',22,INK,36,700)+txt(P+220,ay+30,860,'読み取った電圧の値（12〜13 bit）は、手順部が足し引きと比較に使う。',18,INK,32)
-b+=foot(H,leg(P,H-68,'段階 4 までに作る')+leg(P+230,H-68,'段階 5 で足す',False),'命令、レジスタの数、IC の数は決まっていない。')
+b+=foot(H,leg(P,H-68,'段階 4 までに作る')+leg(P+230,H-68,'段階 5 で作る',False),'命令、レジスタの数、IC の数は決まっていない。')
 save('Ports','専用部の口',W,H,b)
 
 # 図 5 作る順番
-H=632; b=mast(W,'図 5',V,'測る目から作り、最後に CPU になる','計測器の「測って示す部分」が、そのまま計算機の目になる。手順部は、命令語 16・24・32 bit の 3 機種を比べる。')
-S=[('画面の上の模擬','2 つの層を、<br>画面で並べて見る'),('電源計測器','電圧・電流・電力を<br>読む'),('加減と掛け算','電力の式を解いて、<br>計測器と比べる'),('割り算と積分','円を描き、<br>その崩れを測る'),('十進の専用部','対数・指数も加え、<br>2 つの答えを並べる'),('手順部','手順を読み取り、<br>2 つの層を動かす')]
+H=632; b=mast(W,'図 5',V,'測る目から作り、最後に CPU になる','対数・指数は、最初から設計に入れる。16・24・32 版は別の筐体で、どれから作るかは段階 4 の終わりに選ぶ。')
+S=[('画面の上の模擬','2 つの層を、<br>画面で並べて見る'),('電源計測器','電圧・電流・電力を<br>読む'),('加減と掛け算','電力の式を解いて、<br>計測器と比べる'),('割り算と積分','円を描き、<br>その崩れを測る'),('十進の専用部','分数を正確に数え、<br>2 つの答えを並べる'),('手順部','手順を読み取り、<br>2 つの層を動かす')]
 g=20; cw=(W-2*P-5*g)//6; ry=312
 for a,z,t in ((0,0,'試す'),(1,1,'測る'),(2,3,'電圧で解く'),(4,4,'二層になる'),(5,5,'CPU になる')):
     x=P+a*(cw+g); w=(z-a)*(cw+g)+cw; b+=txt(x,222,w,t,20,LAMP,32,700)+box(x,260,w,3,'',f'background: {LAMP}')
