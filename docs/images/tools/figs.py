@@ -29,18 +29,18 @@ save('Precision','桁数の見込み',W,H,b)
 
 # 図 3 表示の決まり
 H=812; b=mast(W,'図 3',V,'点いている桁だけを、信じてよい','答えの出どころを 3 つに分け、分からない桁は 0 で埋めずに消す。')
-lit=lambda s,pre,dot=None: [('+',0,0)]+[(s[i],1,dot==i) if i<len(s) else ('8',0,0) for i in range(8)]+[(pre,1,0) if pre else ('m',0,0)]
-R=[('正確','1 ÷ 3','分数 1/3 のまま持つ。<br>画面で 8 桁に丸めても、正確のまま。',lit('33333333','m',3),1),
-   ('丸めた','41152263 × 3','答えは 123456789 で 9 桁。<br>8 桁に丸めて持つ。',lit('12345679','M',3),1),
+lit=lambda s,pre,dot=None: [('+',0,0)]+[(s[i],1,dot==i) if i<len(s) else ('8',0,0) for i in range(7)]+[(pre,1,0) if pre else ('m',0,0)]+[('V',0,0),('M',0,0)]
+R=[('正確','1 ÷ 3','分数 1/3 のまま持つ。<br>画面で 7 桁に丸めても、正確のまま。',lit('3333333','m',3),1),
+   ('丸めた','41152263 × 3','答えは 123456789 で 9 桁。<br>中で 8 桁に丸め、7 桁で示す。',lit('1234568','M',3),1),
    ('アナログ由来','1 ÷ 3','電圧で解いた答え。<br>一度でも混ざれば、最後までこの印。',lit('333','m'),1),
    ('示せない','1 ÷ 0','振り切れた、割る数が小さすぎる。<br>0 は出さず、別の灯で知らせる。',lit('',''),0)]
 for k,(n,e,d,c,on) in enumerate(R):
     y=216+k*124
     if k: b+=box(P,y-12,W-2*P,1,'',f'background: {LINE}')
     b+=lamp(P,y+21,bool(on))+txt(P+24,y+8,180,n,22,INK,36,700)+txt(P+24,y+46,210,e,20,LAMP,32,400,MONO)
-    b+=txt(308,y+14,400,d,18,INK,32)+tubes(W-P-396-(0 if on else 0),y+12,c,w=36)
-    if not on: b+=lamp(W-P-396-44,y+38,True,14)
-b+=foot(H,txt(P,H-68,640,'管は左から、符号、数字 8 桁、接頭辞。',16,MUTE,30),'3 つの印をどの管や灯で出すかは、決まっていない。')
+    b+=txt(308,y+14,400,d,18,INK,32)+tubes(W-P-436,y+12,c,w=36)
+    if not on: b+=lamp(W-P-436-44,y+38,True,14)
+b+=foot(H,txt(P,H-68,520,'管は左から、符号、数字 7 桁、接頭辞、単位、右端。',16,MUTE,30),'中で持つ桁数（8 桁は仮）と、印の出し方は決まっていない。')
 save('Display','表示の決まり',W,H,b)
 
 # 図 4 つなぎ目
@@ -58,7 +58,7 @@ for n,y in zip(names,ys):
     b+=line(mx+mw+16,y+24,sx-1,y+24,f'{n}を専用部へ',head=True) if o else line(sx,y+24,mx+mw+17,y+24,f'専用部から{n}を返す',head=True)
 b+=line(kx+150,ty+th,kx+150,ay-1,'手順部からアナログ層へ、初期値・演算・保持の切替',color=MUTE,head=True,dash=True)
 b+=panel(kx,ky,kw,kh,'キー','利用者が押して動かす。','段階 4')
-b+=panel(kx,ty,kw,th,'16 bit 手順部','計算の順番と分かれ道。','段階 5',False)
+b+=panel(kx,ty,kw,th,'手順部','計算の順番と分かれ道。<br>16・24・32 bit の 3 案。','段階 5',False)
 b+=box(mx-16,py,mw+32,ph,'',f'border: 1px solid {LINE}; border-radius: 6px; background: {PANEL}')
 for n,y in zip(names,ys): b+=box(mx,y+4,mw,40,n,f'background: {BG}; border: 1px solid #6b5435; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 18px; line-height: 24px')
 b+=txt(mx-16,py+14,mw+32,'専用部の口',16,MUTE,26,align='center')
@@ -70,8 +70,8 @@ b+=foot(H,leg(P,H-68,'段階 4 までに作る')+leg(P+230,H-68,'段階 5 で足
 save('Ports','専用部の口',W,H,b)
 
 # 図 5 作る順番
-H=632; b=mast(W,'図 5',V,'測る目から作り、最後に CPU になる','計測器の「測って示す部分」が、そのまま計算機の目になる。')
-S=[('画面の上の模擬','2 つの層を、<br>画面で並べて見る'),('電源計測器','電圧・電流・電力を<br>読む'),('加減と掛け算','電力の式を解いて、<br>計測器と比べる'),('割り算と積分','円を描き、<br>その崩れを測る'),('十進 8 桁の専用部','対数・指数も加え、<br>2 つの答えを並べる'),('16 bit の手順部','手順を読み取り、<br>2 つの層を動かす')]
+H=632; b=mast(W,'図 5',V,'測る目から作り、最後に CPU になる','計測器の「測って示す部分」が、そのまま計算機の目になる。手順部は、命令語 16・24・32 bit の 3 機種を比べる。')
+S=[('画面の上の模擬','2 つの層を、<br>画面で並べて見る'),('電源計測器','電圧・電流・電力を<br>読む'),('加減と掛け算','電力の式を解いて、<br>計測器と比べる'),('割り算と積分','円を描き、<br>その崩れを測る'),('十進 8 桁の専用部','対数・指数も加え、<br>2 つの答えを並べる'),('手順部','手順を読み取り、<br>2 つの層を動かす')]
 g=20; cw=(W-2*P-5*g)//6; ry=312
 for a,z,t in ((0,0,'試す'),(1,1,'測る'),(2,3,'電圧で解く'),(4,4,'二層になる'),(5,5,'CPU になる')):
     x=P+a*(cw+g); w=(z-a)*(cw+g)+cw; b+=txt(x,222,w,t,20,LAMP,32,700)+box(x,260,w,3,'',f'background: {LAMP}')
