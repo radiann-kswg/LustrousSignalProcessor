@@ -40,3 +40,18 @@ CPU の 1 命令とアナログ時間を区別する。CPU を止めたときの
 ## 再開
 
 [初期の作業ログ](work-in-progress/2027-01-01_start.md)と後続の記録を確認し、最新の所有者決定を優先する。旧 16 専用の定期課題は新機に必要なものだけ個別に取り上げる。
+
+## ライセンス
+
+LustrousSignal は [CC BY-NC 4.0（表示・非営利）](LICENCE)で提供する。文書、図、回路と基板の設計データ、検算の道具などのプログラムを含む。内容の案内は[日本語の要約](https://creativecommons.org/licenses/by-nc/4.0/deed.ja)、効力を持つのは[条文](LICENCE)。
+
+使うときは、次の表示と条文へのリンクを付け、変えた所があればそのことを書く。営利を主な目的とする利用は、この許諾に含まない。
+
+> LustrousSignal © 2027 RadianN_kswg / ラジアン（柏木主税）, licensed under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/)
+
+| 対象 | 条件 |
+|---|---|
+| 下の行に無いもの全部 | [CC BY-NC 4.0](LICENCE)。上の表示を付ける |
+| [docs/inherited/7400sCCP16/](docs/inherited/7400sCCP16/)（旧機の文書の写し） | 出典の 7400SeriesProcessor と同じ [MIT License](docs/inherited/LICENSE)。CC BY-NC 4.0 の範囲に入れない |
+| [docs/brand/](docs/brand/README.md)（ラストラステクニカ・インストゥルメントの紋章の写し） | CC BY-NC 4.0。表示は紋章のもの |
+| リンク先の資料（メーカーのデータシートなど）と、[SOUL.md](SOUL.md) が参照する会話の設定 | それぞれの権利者の条件。本文はこのリポジトリに入れていない |
