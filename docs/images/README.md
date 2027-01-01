@@ -1,0 +1,25 @@
+# 図の一覧
+
+編集元は Claude Design のキャンバス [LustrousSignal 設計図](https://claude.ai/artifact/BMpTahwRLXuM92FjLQW1fq)（所有者だけが開ける）。図の中身は[構想書](../concept/LustrousSignal_concept.md) 第 0.5 版に合わせた。構想書を変えたら、対応する図も直す。
+
+| 図 | ファイル | 載せている所 |
+| --- | --- | --- |
+| 図 1 全体のしくみ | [overview.png](overview.png) | 構想書 2.3 節 |
+| 図 2 桁数の見込み | [precision.png](precision.png) | 構想書 3.2 節 |
+| 図 3 表示の決まり | [display.png](display.png) | 構想書 3.3 節 |
+| 図 4 専用部の口 | [ports.png](ports.png) | 構想書 4.3 節 |
+| 図 5 作る順番 | [roadmap.png](roadmap.png) | 構想書 7 章 |
+| 案内板 4 枚 | [nav_concept.png](nav_concept.png)・[nav_roadmap.png](nav_roadmap.png)・[nav_inherited.png](nav_inherited.png)・[nav_log.png](nav_log.png) | リポジトリの README の入口に使う予定 |
+
+## 体裁の決まり
+
+- ラストラステクニカ・インストゥルメントの製品サイトと同じ配色。地 `#14110f`、面 `#1d1916`、線 `#3a322b`、文字 `#efe6d8`、控えめな文字 `#a3978a`、灯 `#ffb347`。
+- 書体は Zen Kaku Gothic New と IBM Plex Mono。
+- 点いた灯は決まったものか先に作るもの、破線と消えた灯は後の段階か未定。色だけに頼らず、線の種類と言葉でも区別する。
+- **暗い地のリンクの文字は黄色（`#ffb347`）にする。** GitHub は本文のリンクの色を変えられないので、README の入口は黄色い文字の案内板（画像のリンク）にする。
+- **PDF の資料は白地のまま。リンクは青い文字でよい。**
+- 紋章は [docs/brand/](../brand/README.md) の写しを使う。
+
+## 作り直し方
+
+`tools/` の `overview.py` と `figs.py` がアートボード（`.dc.html`）を書き、`shoot.js` が Playwright で 2 倍の PNG に撮る。`shoot.js` は、npm の `@fontsource/zen-kaku-gothic-new` 6.0.1 と `@fontsource/ibm-plex-mono` 6.0.2 を展開した場所を環境変数 `LT_FONTS`、紋章の SVG を `LT_LOGO` で受け取る。
