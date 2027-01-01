@@ -1,0 +1,5 @@
+.private/
+.temp/
+__pycache__/
+*.pyc
+~*.lck
