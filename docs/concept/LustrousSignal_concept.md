@@ -292,7 +292,7 @@ flowchart LR
 
 1. 対数・指数の組み方。特性のそろったトランジスタの対と温度の補正を、今も作られている DIP の品で組めるか。**段階 4 の成否を決めるので最優先。**
 2. 精密級の増幅器、基準の電圧、±10 V を通せる切替の IC について、DIP の現行品の一覧。台帳に足す形で。
-3. AD633・AD734 の最新版の資料で、誤差の表を目視で確かめる。
+3. AD633（Rev. K）・AD734（Rev. E）の資料で、誤差の表を目視で確かめる。AD734 の動作温度の全域での値は、級との対応がまだ読めていない。
 4. デジタル層の IC の数の見積もり（十進 8 桁の加減算器、17 桁の計算用の場所、呼び出しの口。16 bit の手順部は別に数える）。
 5. 段階 2 の回路を ngspice で計算し、3.2 節の見込みと比べる。
 
@@ -306,9 +306,9 @@ flowchart LR
 
 | 資料 | 使った所 | 確かめ方 |
 |---|---|---|
-| [AD633 のデータシート Rev. B](https://coefs.charlotte.edu/rcox3/files/2012/11/ad633.pdf)、[製品の頁](https://www.analog.com/en/products/ad633.html) | 誤差 代表 1 %・最大 2 %、生産中 | 抜き出した文字。最新版は未読 |
-| [AD734 のデータシート Rev. E](https://logosfoundation.org/instrum_gwr/teno/datasheets/ad734.pdf)、[製品の頁](https://www.analog.com/en/products/ad734.html) | 誤差 代表 0.1 %・最大 0.4 %（A 級）、生産中 | 抜き出した文字。列の対応は目視が要る |
-| [LOG100 のデータシート](https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/1/LOG100.pdf) | 新規設計に非推奨。販売店の頁では廃番 | 抜き出した文字 |
+| [AD633 のデータシート Rev. K](https://www.analog.com/media/en/technical-documentation/data-sheets/ad633.pdf)、[製品の頁](https://www.analog.com/en/products/ad633.html) | 25 °C で誤差 代表 1 %・最大 2 %（動作温度の全域では 3 %）、生産中 | 抜き出した文字。表の目視は未了 |
+| [AD734 のデータシート Rev. E](https://www.analog.com/media/en/technical-documentation/data-sheets/AD734.pdf)、[製品の頁](https://www.analog.com/en/products/ad734.html) | 誤差 代表 0.1 %・最大 0.4 %（A 級）、生産中 | 抜き出した文字。列の対応は目視が要る |
+| [LOG100 のデータシート](https://e2e.ti.com/cfs-file/__key/communityserver-discussions-components-files/14/Log100JP.pdf)（メーカーの質問掲示板に置かれた版。製品の頁は無くなっている） | 新規設計に非推奨。販売店の頁では廃番 | 抜き出した文字 |
 | [TL072 のデータシート](https://www.ti.com/lit/ds/symlink/tl072.pdf) | 入力のずれの代表値 | 抜き出した文字 |
 | [THE ANALOG THING の FAQ](https://that-docs.readthedocs.io/en/latest/rst/faq/)、[Elektor の評](https://www.elektormagazine.com/review/the-analog-thing) | 精度の実例、±10 V の約束 | 頁の文字 |
 | 7400SeriesProcessor の [要件定義](https://github.com/radiann-kswg/7400SeriesProcessor/blob/main/docs/REQUIREMENTS.md#7400sccp16) と [16 の要件定義 第 0.25 版](https://github.com/radiann-kswg/7400SeriesProcessor/blob/main/docs/design/REQUIREMENTS16.md) | 16-D の決定、ローダの規模 | 2027-01-01 の main（2420f45） |

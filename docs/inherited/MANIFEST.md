@@ -154,7 +154,7 @@
 
 ## この写しの中では開けないリンクの行き先
 
-出典のリポジトリには、どれもある。
+「リポジトリの外」と書いた 1 行のほかは、出典のリポジトリにある。
 
 | 行き先（出典のリポジトリの中の位置） | 本数 |
 |---|---|
@@ -178,7 +178,7 @@
 | `work-in-progress/2026-12-27_write_lamp/README.md` | 2 |
 | `work-in-progress/2026-12-28_resume_hold/README.md` | 2 |
 | `README.md` | 1 |
-| `_agent-messages/2026-12-16_7400SeriesProcessor_current-figures.md` | 1 |
+| リポジトリの外（作業の連絡 1 通。公開していない） | 1 |
 | `docs/ARCHITECTURE.md` | 1 |
 | `docs/DESIGN_DOCS.md` | 1 |
 | `docs/design/J1.md` | 1 |
