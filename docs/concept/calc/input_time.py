@@ -10,7 +10,7 @@ def require(condition):
 
 def value(base, digits, unit):
     """キーで確定した内容と VAL の共通処理。倍率を基準単位に戻す。"""
-    match = re.fullmatch(r"([umkM]?)(A|V|Ohm|Hz|S|F|H|T)", unit)
+    match = re.fullmatch(r"([numkM]?)(A|V|Ohm|Hz|S|F|H|T)", unit)
     require(match is not None)
     prefix, physical = match.groups()
     if base == "10":
@@ -19,7 +19,7 @@ def value(base, digits, unit):
     else:
         require(base == "16" and re.fullmatch(r"[+-]?[0-9A-F]+", digits))
         number = Fraction(int(digits, 16))
-    scale = {"u": -6, "m": -3, "": 0, "k": 3, "M": 6}
+    scale = {"n": -9, "u": -6, "m": -3, "": 0, "k": 3, "M": 6}
     return number * Fraction(10)**scale[prefix], physical
 
 
@@ -59,18 +59,19 @@ def stage(lines, width, capacity, first_seq):
 
 def face(ticks, mode):
     """百分の一秒から、数字と右側 3 管の内容を求める。空白は消灯。"""
-    require(0 <= ticks < 8640000 and mode in ("12", "24", "elapsed"))
+    require(mode in ("12", "24", "elapsed") and type(ticks) is int)
+    require(0 <= ticks < (36000000 if mode == "elapsed" else 8640000))
     seconds, cs = divmod(ticks, 100)
     minutes, s = divmod(seconds, 60)
     h, m = divmod(minutes, 60)
     if mode == "elapsed":
-        require(h < 10)
-        return f"{h}:{m:02}:{s:02}.{cs:02}", "   "
+        # 8 桁の経過時間は 99 時間まで。日内時刻と別に数える。
+        return f"{h:02}:{m:02}:{s:02}.{cs:02}", "   "
     marks = "   "
     if mode == "12":
         marks = " AM" if h < 12 else "P M"
         h = h % 12 or 12
-    return f" {h:02}:{m:02}:{s:02}", marks
+    return f"  {h:02}:{m:02}:{s:02}", marks
 
 
 def reject(fn, *args):
@@ -87,9 +88,18 @@ if __name__ == "__main__":
     assert y == ("Y", value("10", "8", "mA")) == ("Y", (Fraction(1, 125), "A"))
     assert x[1][0] / y[1][0] == 1500
     assert receive("VAL,3,X,16,FA,mV", 3) == ("X", (Fraction(1, 4), "V"))
+    assert receive("VAL,4,X,10,47,nF", 4) == ("X", (Fraction(47, 10**9), "F"))
+    for physical in ("A", "V", "Ohm", "S", "F", "H", "Hz", "T"):
+        for prefix, magnitude in zip(("n", "u", "m", "", "k", "M"),
+                                     ("1e-9", "1e-6", "0.001", "1", "1000", "1000000")):
+            assert value("16", "1", prefix + physical) == (Fraction(magnitude), physical)
+    for bad in ("pF", "PF", "NF"):
+        reject(value, "10", "47", bad)
     for row in ("VAL,1,X,10,FA,V", "VAL,1,X,10,2", "VAL,2,X,10,2,V", "VAL,1,X,10,3,MVx"):
         reject(receive, row, 1)
     batch = ["BEGIN,4,24,0,2", "WORD,5,0,16,0000FA", "WORD,6,1,10,65536", "END,7"]
+    for seq, row in enumerate(batch, 4):
+        reject(receive, row, seq)
     assert stage(batch, 24, 2, 4) == {0: 250, 1: word(24, "16", "010000")}
     reject(stage, batch, 32, 2, 4)
     reject(stage, batch, 24, 1, 4)
@@ -100,10 +110,15 @@ if __name__ == "__main__":
         reject(word, width, "10", str(1 << width))
         reject(word, width, "16", "F" * (width // 4 - 1))
     assert [n.bit_length() for n in (3599999, 8639999, 86399999)] == [22, 24, 27]
-    assert face(0, "12") == (" 12:00:00", " AM")
-    assert face(4320000, "12") == (" 12:00:00", "P M")
-    assert face(8639999, "24") == (" 23:59:59", "   ")
-    assert face(502567, "elapsed") == ("1:23:45.67", "   ")
-    assert face(3599999, "elapsed") == ("9:59:59.99", "   ")
-    reject(face, 3600000, "elapsed")
+    assert face(0, "12") == ("  12:00:00", " AM")
+    assert face(4320000, "12") == ("  12:00:00", "P M")
+    assert face(8639999, "24") == ("  23:59:59", "   ")
+    assert face(502567, "elapsed") == ("01:23:45.67", "   ")
+    assert face(3599999, "elapsed") == ("09:59:59.99", "   ")
+    assert face(3600000, "elapsed") == ("10:00:00.00", "   ")
+    assert face(35999999, "elapsed") == ("99:59:59.99", "   ")
+    reject(face, 36000000, "elapsed")
+    reject(face, 8640000, "24")
+    for bad in (-1, 0.5, True):
+        reject(face, bad, "elapsed")
     print("OK: values, program staging, clock and stopwatch")

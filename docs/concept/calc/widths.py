@@ -39,8 +39,8 @@ def check_units():
     assert voltage * current == Fraction(96, 1000)
     assert voltage * (-current) == Fraction(-96, 1000)
     assert voltage * 0 == 0
-    assert 12345679 - 12345678 == 1
-    assert round(12345679, -1) == round(12345678, -1)
+    assert 123456789 - 123456788 == 1
+    assert round(123456789, -1) == round(123456788, -1)
     assert Fraction(1, 2000) == Fraction("0.0005")  # S
     assert Fraction("0.001") * Fraction("0.002") / 2 == Fraction("0.000001")  # F
     assert 1 * Fraction("0.002") / Fraction("0.5") == Fraction("0.004")  # H
@@ -51,22 +51,24 @@ def check_units():
 
 
 def check_scales(width, precision):
-    # 1 基準単位を別の接頭辞で表した手計算値。各例の先頭 0 も 1 管を使う。
-    examples = {"µ": "1000000", "m": "1000", "": "1", "k": "0.001", "M": "0.000001"}
-    scales = {"µ": -6, "m": -3, "": 0, "k": 3, "M": 6}
+    # n は 47 n、ほかは 1 基準単位。先頭 0 も 1 管を使う。
+    examples = {"n": "47", "µ": "1000000", "m": "1000", "": "1", "k": "0.001", "M": "0.000001"}
+    scales = {"n": -9, "µ": -6, "m": -3, "": 0, "k": 3, "M": 6}
     cases = set()
     for unit in ("A", "V", "Ω", "S", "F", "H", "Hz", "T"):
         for prefix, exponent in scales.items():
-            scaled = 1 / Fraction(10)**exponent
+            source = Fraction("0.000000047") if prefix == "n" else 1
+            scaled = source / Fraction(10)**exponent
             assert scaled == Fraction(examples[prefix])
-            assert scaled * Fraction(10)**exponent == 1
-            assert len(examples[prefix].replace(".", "")) <= min(7, precision)
+            assert scaled * Fraction(10)**exponent == source
+            assert len(examples[prefix].replace(".", "")) <= min(8, precision)
             cases.add(prefix + unit)
-    assert len(cases) == 40
+    assert len(cases) == 48
     # 1.25 V は MV 固定だと整数部の 0 を含めて 9 桁。V に戻すと収まる。
     assert Fraction("0.00000125") * 10**6 == Fraction("1.25")
-    assert len("0.00000125".replace(".", "")) > 7 >= len("1.25".replace(".", ""))
-    assert len("12000000") > 7  # 12 V を µV に固定すると旧 8 桁でのみ収まる
+    assert len("0.00000125".replace(".", "")) > 8 >= len("1.25".replace(".", ""))
+    assert len("12000000") == 8  # 12 V を µV に固定した場合
+    assert len("1000000000") > 8  # 1 V を nV に固定すると収まらない
     assert width // 8 in (2, 3, 4)
     for n in (0, -1, -(1 << (width - 1)), (1 << (width - 1)) - 1):
         octets = n.to_bytes(width // 8, "big", signed=True)
