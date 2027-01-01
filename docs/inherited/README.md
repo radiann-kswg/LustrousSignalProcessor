@@ -8,6 +8,8 @@ LustrousSignal は、2027-01-01 に 7400sCCP16 から名前と位置づけを変
 | radiann-kswg/7400SeriesProcessor の 16 の文書 | このリポジトリ（LustrousSignalProcessor） |
 | 16-D…・16-A…・16-R…・16-U…（決定・前提・リスク・未決の番号） | 番号は変えない。引くときは「旧 16-D34」のように書く |
 
+旧機の機能を「そのまま・形を変えて・寝かせる・移せない」に分けた案は、[機能を移す仕分け](TRANSFER.md)。新機の構想は[構想書](../concept/README.md)。
+
 ## 写し
 
 - 出典は radiann-kswg/7400SeriesProcessor の版 `2420f45`（2027-01-01）。[7400sCCP16/](7400sCCP16/) の下に、元の相対位置のまま写した。中身は変えていない。ファイルの一覧と数は[写しの一覧](MANIFEST.md)。
