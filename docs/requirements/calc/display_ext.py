@@ -3,6 +3,8 @@
 - 接頭辞に n を足したとき、小さい値に残る桁。
 - 表示を 12 桁・16 桁に広げたとき（ND414Mk01、ND814Mk01 を足す組み合わせ）の、
   管の本数、駆動 IC の数、8 桁のときに収まらなかったものの行き先。
+- 足した桁を、標準の組の上 4 桁と下 4 桁の間に入れたとき（所有者、2027-01-02）の、
+  桁の割り振りと、時刻の区切りを出せる位置。
 
 走らせ方: python3 display_ext.py （Windows は py -3.14 -X utf8 -B display_ext.py）
 """
@@ -72,6 +74,33 @@ def main():
     for d in (8, 12, 16):
         v = 10 ** d - 1
         print(f'   {d} 桁 {v} は {v.bit_length()} bit')
+
+    print('6) 足した桁を上 4 桁と下 4 桁の間に入れたときの割り振り（桁は左から 1〜N）')
+    for d in (8, 12, 16):
+        parts = [f'上 4 桁 = 1〜4']
+        if d > 8:
+            parts.append(f'足した {d - 8} 桁 = 5〜{d - 4}')
+        parts.append(f'下 4 桁 = {d - 3}〜{d}')
+        print(f'   N={d:2d}: ' + '、'.join(parts))
+
+    print('7) 時刻の区切り（左の管の右の点と、右隣の管の左の点）を出せる位置')
+    print('   区切りは、左の管に右の点が要る。右の点を持つ基板の案ごとに比べる')
+    fmts = (('時計 hh:mm:ss', 6, (2, 4)), ('経過時間 hh:mm:ss.cc', 8, (2, 4)))
+    for d in (8, 12, 16):
+        upper = set(range(1, 5))
+        lower = set(range(d - 3, d + 1))
+        cases = (('下 4 桁だけ', lower), ('上 4 桁と下 4 桁', upper | lower),
+                 ('数字の基板ぜんぶ', set(range(1, d + 1))))
+        for cname, dots in cases:
+            ok = [k for k in range(1, d) if k in dots]
+            print(f'   N={d:2d} 右の点 = {cname}: 区切りを置ける桁の後ろ = {ok}')
+            for name, width, colons in fmts:
+                res = []
+                for side, first in (('左詰め', 1), ('右詰め', d - width + 1)):
+                    need = [first - 1 + c for c in colons]
+                    res.append(f'{side}（{need[0]}・{need[1]} 桁目の後ろ）'
+                               f'{"出せる" if all(k in dots for k in need) else "出せない"}')
+                print(f'        {name}: ' + '、'.join(dict.fromkeys(res)))
 
 
 if __name__ == '__main__':

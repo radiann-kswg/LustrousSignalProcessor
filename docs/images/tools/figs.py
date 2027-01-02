@@ -1,4 +1,4 @@
-"""図 2〜5 と README の案内板。使い方: python3 figs.py <ロゴの URL> <出力フォルダ>"""
+"""図 2〜6 と README の案内板。使い方: python3 figs.py <ロゴの URL> <出力フォルダ>"""
 from lt import *
 import sys
 logo,out=sys.argv[1:3]; W=1280; P=64; V='構想 第 0.5 版'
@@ -85,6 +85,29 @@ for i,(t,d) in enumerate(S):
     b+=txt(x,ry+24,cw,f'{i}',40,INK,48,500,MONO)+txt(x,ry+80,cw,t,20,INK,30,700)+txt(x,ry+122,cw,d,18,MUTE,30)
 b+=foot(H,leg(P,H-68,'まだ始めていない（全段階）',False),'管の表示は、高圧の通電が認められてから。それまでは LED。')
 save('Roadmap','作る順番',W,H,b)
+
+# 図 6 表示の桁を足すしくみ
+H=968; b=mast(W,'図 6',V,'桁は、上 4 桁と下 4 桁の間に足す','標準の 8 桁を、上 4 桁・下 4 桁・記号の 3 つの駆動に分けられる形にする。12 桁と 16 桁は、その間に足す。')
+tw,tg,gg,x0=34,4,16,392
+def grp(x,y,cells,lab,ext=False):
+    n=len(cells); w=n*(tw+tg)-tg; c=OFF if ext else LAMP
+    s=tubes(x,y,cells,w=tw,g=tg,h=60)+box(x,y+68,w,9,'',f'border: 2px {"dashed" if ext else "solid"} {c}; border-top: none; border-radius: 0 0 5px 5px')
+    return s+txt(x-30,y+82,w+60,lab,15,MUTE if ext else INK,24,align='center',css='white-space: nowrap'),x+w+gg
+on=lambda t: [(c,1,0) for c in t]; off=lambda n: [('8',0,0)]*n
+for k,(t,d,ins,lab) in enumerate((('標準の 8 桁','ND814Mk02 と ND419Mk01 の組。<br>管 12 本、駆動 IC 3 個',0,''),('12 桁','間に ND414Mk01 を入れる。<br>管 16 本、駆動 IC 4 個',4,'足す 4 桁（ND414Mk01）'),('16 桁','間に ND814Mk01 を入れる。<br>管 20 本、駆動 IC 5 個',8,'足す 8 桁（ND814Mk01）'))):
+    y=232+k*164
+    if k: b+=box(P,y-20,W-2*P,1,'',f'background: {LINE}')
+    b+=lamp(P,y+13,not ins)+txt(P+24,y,280,t,22,INK,36,700)+txt(P+24,y+40,300,d,16,MUTE,26)
+    s,x=grp(x0,y,on('+'),'符号'); b+=s
+    s,x=grp(x,y,on('1234'),'上 4 桁'); b+=s
+    if ins: s,x=grp(x,y,off(ins),lab,True); b+=s
+    s,x=grp(x,y,on('5678'),'下 4 桁'); b+=s
+    s,x=grp(x,y,on('mV')+[('M',0,0)],'記号 3 本'); b+=s
+py=724; pw=(W-2*P-24)//2
+b+=panel(P,py,pw,148,'入口は、記号の駆動','電源、制御の入力、拡張の連携は、記号の駆動回路<br>（ND419Mk01 の側）に置く。端子の並びは未定。')
+b+=panel(P+pw+24,py,pw,148,'桁の割り振りは、走査器','左から 1〜4 桁目が上 4 桁、右端の 4 桁が下 4 桁、<br>その間が足した桁。桁数は設定で決める。')
+b+=foot(H,leg(P,H-68,'標準の組')+leg(P+170,H-68,'足せる拡張（破線）',False),'基板の分け方と端子の並びは未定。高圧の通電は保留。')
+save('Extend','表示の桁を足すしくみ',W,H,b)
 
 # README の案内板（リンクの文字は琥珀）
 for n,t,d in (('NavConcept','構想を読む','どんな機械か、何が決まったか'),('NavRoadmap','作る順番を見る','6 つの段階と、次へ進む目安'),('NavInherited','前身から受け継いだもの','旧 7400sCCP16 の決定と資料'),('NavLog','作業の続きを見る','済んだことと、残っていること')):
