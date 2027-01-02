@@ -17,10 +17,10 @@ def index_bits(p):
     return (2 * p + 2 - 1).bit_length()
 
 
-def estimate(control_gates, counter_units=1):
-    """SRAM 込みの個数、ロジックのみの静止 2 条件と CPD 合計を返す。"""
+def estimate(control_gates, counter_units=1, *, digit_gates=24):
+    """SRAM 込みの個数、ロジックのみの静止 2 条件と CPD 合計。既定は初回配分。"""
     blocks = [
-        {"574": 4, "283": 2, "86": 1, "00": 6},
+        {"574": 4, "283": 2, "86": 1, "00": (digit_gates + 3) // 4},
         {"574": 3, "193": 6, "244": 3},
         {"574": 2, "193": 7, "00": 4},
         {"574": 4, "00": 6},
