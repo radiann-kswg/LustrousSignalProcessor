@@ -1,13 +1,19 @@
 """正の分子・分母を約分する 1 桁直列の状態表案。1 周が 1 クロック。"""
 from collections import Counter
 
+if __package__:
+    from .decimal_digit import digit as bcd_digit
+else:
+    from decimal_digit import digit as bcd_digit
 
 READ = {"COPY_R", "A", "B", "TOP"}
 WRITE = {"COPY_W", "PAD", "PUT", "Q"}
 ACTIVE = READ | WRITE | {"DIV", "POS", "CMP", "SUB", "ZERO"}
+CHECK = {"COPY_W", "CMP", "SUB", "PUT", "Q", "ZERO"}
 
 
-def control(state, *, start=False, ack=False, hold=False, timeout=False, reset=False):
+def control(state, *, start=False, ack=False, hold=False, timeout=False, reset=False,
+            digit_valid=True):
     """境界での指示と OE_n, WE_n。STEP のときだけ run の 1 周を実行する案。"""
     if reset:
         return "IDLE", 1, 1
@@ -15,11 +21,21 @@ def control(state, *, start=False, ack=False, hold=False, timeout=False, reset=F
         return ("COPY_R" if start and not hold else "IDLE"), 1, 1
     if state == "END":
         return ("IDLE" if ack else "END"), 1, 1
-    if timeout or state not in ACTIVE:
+    if timeout or state not in ACTIVE or (state in CHECK and not digit_valid):
         return "FAULT", 1, 1
     if hold:
         return state, 1, 1
     return "STEP", int(state not in READ), int(state not in WRITE)
+
+
+def checked_digit(state, a, b=0, borrow=0):
+    """保持した桁を使う境界。1 入力の行は B と借りを 0 にして A を通す。"""
+    if state not in CHECK or not (0 <= a < 16 and 0 <= b < 16 and borrow in (0, 1)):
+        raise ValueError(f"{state}: 桁回路の入力範囲外")
+    data, flag, _, valid, _ = bcd_digit(a, b, borrow, 1)
+    if control(state, digit_valid=valid)[0] != "STEP":
+        raise ValueError(f"{state}: 不正な BCD")
+    return data, flag
 
 
 def run(a, b, p=16):
@@ -44,7 +60,7 @@ def run(a, b, p=16):
             data = ram[k][i]
             state = "COPY_W"
         elif state == "COPY_W":
-            ram[k+2][i] = data
+            ram[k+2][i] = checked_digit(state, data)[0]
             i += 1
             if i == size[k]:
                 size[k+2] = i
@@ -80,7 +96,7 @@ def run(a, b, p=16):
             right = ram[y][i]
             state = "SUB" if subtract else "CMP"
         elif state == "CMP":
-            borrow = int(left < right + borrow)
+            _, borrow = checked_digit(state, left, right, borrow)
             if i < n:
                 i += 1
                 state = "A"
@@ -98,12 +114,10 @@ def run(a, b, p=16):
                 i = m - 1
                 state = "TOP"
         elif state == "SUB":
-            diff = left - right - borrow
-            borrow = int(diff < 0)
-            data = diff + 10 * borrow
+            data, borrow = checked_digit(state, left, right, borrow)
             state = "PUT"
         elif state == "PUT":
-            ram[x][shift+i] = data
+            ram[x][shift+i] = checked_digit(state, data)[0]
             if i < n:
                 i += 1
             else:
@@ -113,7 +127,7 @@ def run(a, b, p=16):
                 i = 0
             state = "A"
         elif state == "Q":
-            ram[x+4][shift] = digit
+            ram[x+4][shift] = checked_digit(state, digit)[0]
             if digit and not size[x+4]:
                 size[x+4] = shift + 1
             if shift:
@@ -126,6 +140,7 @@ def run(a, b, p=16):
             data = ram[x][i]
             state = "ZERO"
         elif state == "ZERO":
+            data, _ = checked_digit(state, data)
             if not data and i:
                 i -= 1
                 state = "TOP"

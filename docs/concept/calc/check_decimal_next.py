@@ -91,3 +91,42 @@ for node in outputs:
 print("NAND", sum(n.get_id() in used for n in gates.values()), "cases", len(states)*2**10)
 assert mismatch([z.substitute(x, (K, z.Not(K))) for x in outputs]) == z.sat
 print("reversed K detected")
+
+# 通常の 13 状態のいずれか 1 つを保持しているときの境界。
+# 上の次状態候補は step が真のときだけ採用する。
+reset, timeout, hold, valid = z.Bools("reset timeout hold valid")
+old_count = sum(n.get_id() in used for n in gates.values())
+read = either(either(cr, a), either(b, top))
+stored = either(cw, either(put, q))
+write = either(stored, pad)
+check = either(stored, either(zero, either(cmp_, sub)))
+stop = either(timeout, both(check, inv(valid)))
+fault = both(inv(reset), stop)
+step = both(inv(either(reset, hold)), inv(stop))
+oe_n = nand(read, step)
+we_n = nand(write, step)
+drive = inv(we_n)
+boundary = [fault, step, oe_n, we_n, drive]
+
+# 独立に、行番号で許す操作を列挙する。0,5,6,11 は読出し、2 は定数 0 書込み。
+def rows(*indices):
+    return z.Or(*[select == i for i in indices])
+
+
+bad = z.And(rows(1, 7, 8, 9, 10, 12), z.Not(valid))
+fail = z.And(z.Not(reset), z.Or(timeout, bad))
+advance = z.Not(z.Or(reset, timeout, bad, hold))
+rd = z.And(advance, rows(0, 5, 6, 11))
+wr = z.And(advance, rows(1, 2, 9, 10))
+reference = [fail, advance, z.Not(rd), z.Not(wr), wr]
+solver = z.Solver()
+solver.add(select >= 0, select < len(states))
+different = z.Or(*[x != y for x, y in zip(boundary, reference, strict=True)])
+assert solver.check(z.Or(different, z.And(drive, z.Not(oe_n)))) == z.unsat
+wrong_we = z.substitute(we_n, (valid, z.Not(valid)))
+assert solver.check(put, z.Not(valid), z.Not(wrong_we), we_n) == z.sat
+for node in boundary:
+    visit(node)
+total = sum(n.get_id() in used for n in gates.values())
+print("boundary cases", len(states)*16, "additional NAND", total-old_count,
+      "total", total, "reversed valid detected")
